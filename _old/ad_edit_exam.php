@@ -182,7 +182,7 @@ function examEdit(type, id, text)
 }
 </script>
 <?php
-$exam = $database->Query("SELECT * FROM exam WHERE exam_id=$_REQUEST[id] LIMIT 1;");
+$exam = $database->Query("SELECT * FROM exam WHERE exam_id=? LIMIT 1;", [$_REQUEST['id'] ?? null]);
 $isStartTime = getdate($exam['start_date']);
 $isFinsihTime = getdate($exam['finish_date']);
 $examTime = ((($isFinsihTime['hours']*60)+$isFinsihTime['minutes']) - (($isStartTime['hours']*60)+$isStartTime['minutes']))
@@ -247,12 +247,12 @@ $examTime = ((($isFinsihTime['hours']*60)+$isFinsihTime['minutes']) - (($isStart
   น. ใช้เวลาสอบ
   <input type="text" value="<?php echo $examTime; ?>" maxlength="5" id="jTime" />
   นาที</div></div>
-  <?php foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=$_REQUEST[id];") as $question): ?>
+  <?php foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=?;", [$_REQUEST['id'] ?? null]) as $question): ?>
       <div class="question"><div><strong><?php echo ($qloop+1); ?>.</strong> 
       <input type="text" class="quest_text" name="<?php echo $question['question_id']; ?>" value="<?php echo $question['question']; ?>"
        onkeyup="examEdit('quest', $(this).attr('name'), $(this).val())" onchange="examEdit('quest', $(this).attr('name'), $(this).val())" /></div>
       <div class="answer">
-      <?php foreach($database->Query("SELECT * FROM exam_answer WHERE question_id=$question[question_id];") as $answer): ?>
+      <?php foreach($database->Query("SELECT * FROM exam_answer WHERE question_id=?;", [$question['question_id']]) as $answer): ?>
         <div style="margin-left:20px;">
         <label><input type="radio" name="<?php echo $question['question_id']; ?>" value="<?php echo $answer['answer_id']; ?>"
         <?php if($question['answer_id']==$answer['answer_id']) { echo 'checked="checked"'; } ?> onclick="examEdit('radio', $(this).attr('name'), $(this).val())" /> </label>

@@ -66,7 +66,7 @@ $database = new SyncDatabase();
     <td align="center">เวลาที่สอบ</td>
     <td align="center">เฉลยข้อสอบ</td>
   </tr>
-  <?php foreach($database->Query("SELECT * FROM exam;") as $exam): list($isLesson) = $database->Query("SELECT * FROM lesson_unit WHERE unit_id=$exam[unit_id];"); ?>
+  <?php foreach($database->Query("SELECT * FROM exam;") as $exam): list($isLesson) = $database->Query("SELECT * FROM lesson_unit WHERE unit_id=?;", [$exam['unit_id']]); ?>
   <tr height="30">
     <td width="360"><strong><span style="margin-left:5px;"><span title="ลบข้อมูล" class="del_quest" id="<?php echo $exam['exam_id']; ?>" onclick="examDel($(this).attr('id'))">X</span>&nbsp;
     <a href="ad_edit_exam.php?id=<?php echo $exam['exam_id']; ?>">หน่วยการเรียนรู้ที่ <?php echo $exam['unit_id'].' '.$isLesson['unit_name']; ?></a></span></strong></td>

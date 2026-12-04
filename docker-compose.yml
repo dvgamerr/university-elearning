@@ -16,8 +16,6 @@ services:
       MYSQL_PASSWORD: "123456"
     volumes:
       - mysql-data:/var/lib/mysql
-      # _old connects to "localhost", so share the MySQL unix socket with legacy
-      - mysqld-socket:/var/run/mysqld
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
       interval: 5s
@@ -29,7 +27,7 @@ services:
     build:
       context: .
       dockerfile: docker/web/Dockerfile
-    environment:
+    environment: &application-database
       DB_HOST: db
       DB_DATABASE: e-learning
       DB_USERNAME: vhost
@@ -45,14 +43,12 @@ services:
     build:
       context: .
       dockerfile: docker/legacy/Dockerfile
+    environment: *application-database
     ports:
-      - "${LEGACY_PORT:-8091}:80"
-    volumes:
-      - mysqld-socket:/var/run/mysqld
+      - "127.0.0.1:${LEGACY_PORT:-8091}:80"
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   mysql-data:
-  mysqld-socket:

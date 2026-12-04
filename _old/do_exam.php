@@ -17,7 +17,7 @@ $idUser = 23; // Vars User Login ID
 require_once('plugins/connect.mysql.php');
 $database = new SyncDatabase();
 $choiceAnswer = array('ก','ข','ค','ง');
-$isExam = $database->Query("SELECT * FROM exam WHERE exam_id=$_REQUEST[opt] LIMIT 1;");
+$isExam = $database->Query("SELECT * FROM exam WHERE exam_id=? LIMIT 1;", [$_REQUEST['opt'] ?? null]);
 
 if($isExam['type']=='E') {
 	$isTime = $isExam['finish_date'] - (time());
@@ -26,12 +26,12 @@ if($isExam['type']=='E') {
 	if(!isset($_SESSION['eid'])) {
 		$_SESSION['eid'] = $_REQUEST['opt'];
 		$_SESSION['etime'] = (time()-3600)+(15*60);
-		foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=$_REQUEST[opt];") as $quest) {
-			$ansMember = $database->Query("SELECT * FROM member_answer WHERE question_id=$quest[question_id] LIMIT 1;");
+		foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=?;", [$_REQUEST['opt'] ?? null]) as $quest) {
+			$ansMember = $database->Query("SELECT * FROM member_answer WHERE question_id=? LIMIT 1;", [$quest['question_id']]);
 			if($_SESSION['score_test'][$_REQUEST['opt']]>5) {
 				$_SESSION['old_ans'][$quest['question_id']] = $ansMember['answer_id'];
 			}
-			$database->Query("DELETE FROM member_answer WHERE member_id=$idUser AND question_id=$quest[question_id];");
+			$database->Query("DELETE FROM member_answer WHERE member_id=? AND question_id=?;", [$idUser, $quest['question_id']]);
 		}
 	}
 	$isTime = $_SESSION['etime'] - (time()-3600);
@@ -159,9 +159,9 @@ if(isTime>0) setInterval("formatTime()", 100);
   </table>
   <h3>เหลือเวลาอีก <span id="time-now"><?php echo floor($isTime/60); ?> นาที <?php echo floor($isTime%60); ?> วินาที</span> ในการทำข้อสอบ</h3>
   <?php
-  foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=$_REQUEST[opt];") as $question):
+  foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=?;", [$_REQUEST['opt'] ?? null]) as $question):
   $aloop=0;
-  $userAnswer = $database->Query("SELECT * FROM member_answer WHERE member_id=$idUser AND question_id=$question[question_id] LIMIT 1;");
+  $userAnswer = $database->Query("SELECT * FROM member_answer WHERE member_id=? AND question_id=? LIMIT 1;", [$idUser, $question['question_id']]);
   ?>
   <div style="border-bottom:#CCC solid 1px; margin-bottom:10px;">
     <div id="quest_q<?php echo $question['question_id']; ?>"><strong><?php echo ($qloop+1); ?>.</strong> <?php echo $question['question']; ?>
@@ -169,13 +169,13 @@ if(isTime>0) setInterval("formatTime()", 100);
 	<?php if($userAnswer) echo '<a><strong>[เปลี่ยนคำตอบ]</strong></a>'; ?></span>
     </div><div class="exam_answer" id="answer_q<?php echo $question['question_id']; ?>">
       <?php 
-	  foreach($database->Query("SELECT * FROM exam_answer WHERE question_id=$question[question_id];") as $answer):
+	  foreach($database->Query("SELECT * FROM exam_answer WHERE question_id=?;", [$question['question_id']]) as $answer):
 	  if($userAnswer): 
 	  if($userAnswer['answer_id']!=$answer['answer_id']): ?>
 	  <div style="margin-left:10px;">
 		<input class="btn_answered" type="button" value="<?php echo $choiceAnswer[$aloop].'. '.$answer['ans_text']; ?>" disabled="disabled" />
 	  </div>
-	  <?php else: $answer = $database->Query("SELECT * FROM exam_answer WHERE answer_id=$userAnswer[answer_id] LIMIT 1;"); ?>
+	  <?php else: $answer = $database->Query("SELECT * FROM exam_answer WHERE answer_id=? LIMIT 1;", [$userAnswer['answer_id']]); ?>
       <div style="margin-left:10px;">
         <input class="user_answered" type="button" value="<?php echo $choiceAnswer[$aloop].'. '.$answer['ans_text']; ?>" disabled="disabled" />
       </div>
