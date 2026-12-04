@@ -52,3 +52,4 @@ services:
 
 volumes:
   mysql-data:
+    name: "${MYSQL_DATA_VOLUME:-${COMPOSE_PROJECT_NAME}_mysql-data}"
