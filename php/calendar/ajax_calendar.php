@@ -7,9 +7,9 @@ $isToday['mday'] = $_REQUEST['cale_day'];
 $isToday['mon'] = $_REQUEST['cale_month'];
 $isToday['year'] = $_REQUEST['cale_year'];
 
-if($_REQUEST['get']=='day'):
 $nameMonth = array('',_January,_February,_March,_April,_Mays,_June,_July,_August,_September,_October,_November,_December);
 
+if($_REQUEST['get']=='day'):
 $firstDay = date('w', ThaiDate::TimeStamp(0, 0, 1, $isToday['mon'], $isToday['year']));
 $limitDay = date('t', ThaiDate::TimeStamp(0, 0, 1, $isToday['mon'], $isToday['year']));
 $startDay = false;

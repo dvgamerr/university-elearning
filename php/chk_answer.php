@@ -12,7 +12,7 @@
 require_once('plugins/connect.mysql.php');
 $database = new SyncDatabase();
 $choiceAnswer = array('ก','ข','ค','ง');
-$user = $database->Query("SELECT * FROM member WHERE member_id=$_REQUEST[userid] LIMIT 1;");
+$user = $database->Query("SELECT * FROM member WHERE member_id=? LIMIT 1;", [$_REQUEST['userid'] ?? null]);
 ?>
 <body>
 <h3>ผู้ทำแบบทดสอบคือ 
@@ -21,11 +21,11 @@ if($user['sex']=='F') { echo 'นางสาว'; } else { echo 'นาย'; }
 echo $user['firstname'].' '.$user['lastname']; 
 ?>
 </h3>
-<?php foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=$_REQUEST[examid];") as $question): ?>
+<?php $qloop = 0; foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=?;", [$_REQUEST['examid'] ?? null]) as $question): ?>
       <div class="chk_question"><div><strong>
 	  <?php
-	  $userAns = $database->Query("SELECT * FROM member_answer WHERE member_id=$_REQUEST[userid] AND question_id=$question[question_id] LIMIT 1;");
-	  if($question['answer_id']==$userAns['answer_id']) {
+	  $userAns = $database->Query("SELECT * FROM member_answer WHERE member_id=? AND question_id=? LIMIT 1;", [$_REQUEST['userid'] ?? null, $question['question_id']]);
+	  if($userAns && $question['answer_id']==$userAns['answer_id']) {
 		  echo '<strong style="color:#090;">[ถูก]</strong> ';
 	  } else {
 		  echo '<strong style="color:#900;">[ผิด]</strong> ';
@@ -36,11 +36,11 @@ echo $user['firstname'].' '.$user['lastname'];
       <div style="margin:5px 0 10px 0;" >
       <?php 
 	  $aloop=0;
-	  foreach($database->Query("SELECT * FROM exam_answer WHERE question_id=$question[question_id];") as $answer):
+	  foreach($database->Query("SELECT * FROM exam_answer WHERE question_id=?;", [$question['question_id']]) as $answer):
 	  ?>
         <div style="margin-left:48px;height:18px;">
         <?php
-		if($answer['answer_id']==$userAns['answer_id']) { 
+		if($userAns && $answer['answer_id']==$userAns['answer_id']) {
 			echo '<strong><u>'.$choiceAnswer[$aloop].'. ';
 			echo $answer['ans_text'].'</u></strong>';
 		} else {

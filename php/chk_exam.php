@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <link rel="stylesheet" type="text/css" href="style_add.css"/>
 <link rel="stylesheet" type="text/css" href="calendar/calendar_css.css"/>
-<script src="plugins/jQuery.min.js" language="javascript"></script>
+<script src="plugins/jquery.min.js" language="javascript"></script>
 <script src="plugins/jquery.fn.js" language="javascript"></script>
 <script src="plugins/jquery.popup.js" language="javascript"></script>
 <title>AOT Extented - โกงข้อสอบ</title>
@@ -28,7 +28,7 @@ if(!isset($_REQUEST['id'])):
     <td>หน่วยการเรียนรู้</td>
     <td align="center">ประเภทการสอบ</td>
   </tr>
-  <?php foreach($database->Query("SELECT * FROM exam;") as $exam): $isLesson = $database->Query("SELECT * FROM lesson_unit WHERE unit_id='$exam[unit_id]' LIMIT 1;"); ?>
+  <?php foreach($database->Query("SELECT * FROM exam;") as $exam): $isLesson = $database->Query("SELECT * FROM lesson_unit WHERE unit_id=? LIMIT 1;", [$exam['unit_id']]); ?>
   <tr height="28">
     <td width="360"><strong><span style="margin-left:15px;"><a href="chk_exam.php?id=<?php echo $exam['exam_id']; ?>">หน่วยการเรียนรู้ที่ <?php echo $exam['unit_id'].' '.$isLesson['unit_name']; ?></a></span></strong></td>
     <td width="50" align="center"><strong><?php if($exam['type']=='E') { echo 'ข้อสอบ'; } else { echo 'แบบทดสอบ'; } ?></strong></td>
@@ -41,8 +41,8 @@ if(!isset($_REQUEST['id'])):
 </body>
 </html>
 <?php else: 
-$isExam = $database->Query("SELECT * FROM exam WHERE exam_id=$_REQUEST[id] LIMIT 1;");
-$isLesson = $database->Query("SELECT * FROM lesson_unit WHERE unit_id='$isExam[unit_id]' LIMIT 1;");
+$isExam = $database->Query("SELECT * FROM exam WHERE exam_id=? LIMIT 1;", [$_REQUEST['id'] ?? null]);
+$isLesson = $database->Query("SELECT * FROM lesson_unit WHERE unit_id=? LIMIT 1;", [$isExam['unit_id']]);
 $popupWidth = 650;
 $popupHeight = 700;
 ?>
@@ -63,11 +63,11 @@ $popupHeight = 700;
   <?php
   $answerCount = 0;
   foreach($database->Query("SELECT * FROM member WHERE m_status=1;") as $student): 
-  $ansCount = $database->Query("SELECT COUNT(*) FROM exam_question WHERE exam_id=$_REQUEST[id] AND (SELECT COUNT(*) FROM member_answer WHERE member_id=$student[member_id] AND question_id=exam_question.question_id)>0;");
+  $ansCount = $database->Query("SELECT COUNT(*) FROM exam_question WHERE exam_id=? AND (SELECT COUNT(*) FROM member_answer WHERE member_id=? AND question_id=exam_question.question_id)>0;", [$_REQUEST['id'] ?? null, $student['member_id']]);
   $answerCount += $ansCount;
   if($ansCount):
-  $score = $database->Query("SELECT COUNT(*) FROM member_answer WHERE member_id=$student[member_id] AND 
-  							(SELECT answer_id FROM exam_question WHERE question_id=member_answer.question_id AND exam_id=$isExam[exam_id])=answer_id;");
+  $score = $database->Query("SELECT COUNT(*) FROM member_answer WHERE member_id=?
+    AND (SELECT answer_id FROM exam_question WHERE question_id=member_answer.question_id AND exam_id=?)=answer_id;", [$student['member_id'], $isExam['exam_id']]);
   ?>
   <tr height="25">
     <td align="center"><strong style="cursor:pointer" id="chk_<?php echo $student['member_id']; ?>"><a>ตรวจ</a></strong>

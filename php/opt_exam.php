@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>AOT Extented - จัดการข้อสอบ</title>
 <link rel="stylesheet" type="text/css" href="style_add.css"/>
-<script src="plugins/jQuery.min.js" language="javascript"></script>
+<script src="plugins/jquery.min.js" language="javascript"></script>
 <?php
 require_once('plugins/connect.mysql.php');
 $database = new SyncDatabase();
@@ -48,8 +48,8 @@ setInterval("formatTime()", 100);
     <td width="80" align="center">เวลาที่สอบ</td>
   </tr>
   <?php
-  foreach($database->Query("SELECT * FROM exam WHERE type='E' AND finish_date>=$isTime;") as $exam):
-  $isLesson = $database->Query("SELECT * FROM lesson_unit WHERE unit_id='$exam[unit_id]' LIMIT 1;"); ?>
+  foreach($database->Query("SELECT * FROM exam WHERE type='E' AND finish_date>=?;", [$isTime]) as $exam):
+  $isLesson = $database->Query("SELECT * FROM lesson_unit WHERE unit_id=? LIMIT 1;", [$exam['unit_id']]); ?>
   <tr height="28">
     <td><strong><span style="margin-left:5px;"><a href="do_exam.php?opt=<?php echo $exam['exam_id']; ?>">หน่วยการเรียนรู้ที่ <?php echo $exam['unit_id'].' '.$isLesson['unit_name']; ?></a></span></strong></td>
     <td><?php echo ThaiDate::Mid($exam['start_date']); ?></td>
@@ -80,12 +80,12 @@ setInterval("formatTime()", 100);
     <td width="80" align="center">คะแนน</td>
   </tr>
   <?php foreach($database->Query("SELECT * FROM exam WHERE type='T';") as $exam):
-  $isLesson = $database->Query("SELECT * FROM lesson_unit WHERE unit_id='$exam[unit_id]' LIMIT 1;");
-  $newCount = $database->Query("SELECT COUNT(*) FROM member_answer WHERE member_id=$idUser AND (SELECT answer_id FROM exam_question WHERE question_id=member_answer.question_id AND exam_id=$exam[exam_id])=answer_id;");	
+  $isLesson = $database->Query("SELECT * FROM lesson_unit WHERE unit_id=? LIMIT 1;", [$exam['unit_id']]);
+  $newCount = $database->Query("SELECT COUNT(*) FROM member_answer WHERE member_id=? AND (SELECT answer_id FROM exam_question WHERE question_id=member_answer.question_id AND exam_id=?)=answer_id;", [$idUser, $exam['exam_id']]);
   ?>
   <tr height="28">
     <td align="center"><?php
-	if(isset($_SESSION['score_test'][$exam['exam_id']])) $oldCount = $_SESSION['score_test'][$exam['exam_id']];
+	$oldCount = $_SESSION['score_test'][$exam['exam_id']] ?? 0;
     if($oldCount<6 && $newCount<6 && !isset($_SESSION['pass'][$exam['exam_id']])) {
 		echo '<a href="do_exam.php?test&opt='.$exam['exam_id'].'"><strong>เลือก</strong></a>';
 	} elseif(($newCount>5 && $newCount!=10) && !isset($_SESSION['old_ans']) && !isset($_SESSION['pass'][$exam['exam_id']])) {
@@ -94,8 +94,8 @@ setInterval("formatTime()", 100);
 	} else {
 		if($newCount<$oldCount && !isset($_SESSION['pass'][$exam['exam_id']])) {
 			foreach($_SESSION['old_ans'] as $qkey=>$akey) {
-				$database->Query("DELETE FROM member_answer WHERE member_id=$idUser AND question_id=$qkey;");
-				if($akey) $database->Query("INSERT INTO member_answer (member_id, question_id, answer_id) VALUES ($idUser, $qkey, $akey)");
+				$database->Query("DELETE FROM member_answer WHERE member_id=? AND question_id=?;", [$idUser, $qkey]);
+				if($akey) $database->Query("INSERT INTO member_answer (member_id, question_id, answer_id) VALUES (?, ?, ?)", [$idUser, $qkey, $akey]);
 			}
 		}
 		$_SESSION['pass'][$exam['exam_id']] = 1;
@@ -105,7 +105,7 @@ setInterval("formatTime()", 100);
 	?></td>
     <td><strong><span style="margin-left:5px;">หน่วยการเรียนรู้ที่ <?php echo $exam['unit_id'].' '.$isLesson['unit_name']; ?></span></strong></td>
     <td align="center"><?php 	
-	echo $database->Query("SELECT COUNT(*) FROM member_answer WHERE member_id=$idUser AND (SELECT answer_id FROM exam_question WHERE question_id=member_answer.question_id AND exam_id=$exam[exam_id])=answer_id;");	
+	echo $database->Query("SELECT COUNT(*) FROM member_answer WHERE member_id=? AND (SELECT answer_id FROM exam_question WHERE question_id=member_answer.question_id AND exam_id=?)=answer_id;", [$idUser, $exam['exam_id']]);
 	?></td>
   </tr>
   <?php endforeach; ?>
