@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <link rel="stylesheet" type="text/css" href="style_add.css"/>
 <link rel="stylesheet" type="text/css" href="calendar/calendar_css.css"/>
-<script src="plugins/jQuery.min.js" language="javascript"></script>
+<script src="plugins/jquery.min.js" language="javascript"></script>
 <script src="plugins/jquery.fn.js" language="javascript"></script>
 <script src="plugins/jquery.popup.js" language="javascript"></script>
 <title>AOT Extented - โกงข้อสอบ</title>

@@ -21,7 +21,7 @@ if($user['sex']=='F') { echo 'นางสาว'; } else { echo 'นาย'; }
 echo $user['firstname'].' '.$user['lastname']; 
 ?>
 </h3>
-<?php foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=?;", [$_REQUEST['examid'] ?? null]) as $question): ?>
+<?php $qloop = 0; foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=?;", [$_REQUEST['examid'] ?? null]) as $question): ?>
       <div class="chk_question"><div><strong>
 	  <?php
 	  $userAns = $database->Query("SELECT * FROM member_answer WHERE member_id=? AND question_id=? LIMIT 1;", [$_REQUEST['userid'] ?? null, $question['question_id']]);

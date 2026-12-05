@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>AOT Extented - จัดการข้อสอบ</title>
 <link rel="stylesheet" type="text/css" href="style_add.css"/>
-<script src="plugins/jQuery.min.js" language="javascript"></script>
+<script src="plugins/jquery.min.js" language="javascript"></script>
 <script language="javascript">
 
 function changeShowAnswer(object, examid, status)

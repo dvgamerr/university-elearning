@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>AOT Extented - จัดการข้อสอบ</title>
 <link rel="stylesheet" type="text/css" href="style_add.css"/>
-<script src="plugins/jQuery.min.js" language="javascript"></script>
+<script src="plugins/jquery.min.js" language="javascript"></script>
 <?php
 require_once('plugins/connect.mysql.php');
 $database = new SyncDatabase();
@@ -85,7 +85,7 @@ setInterval("formatTime()", 100);
   ?>
   <tr height="28">
     <td align="center"><?php
-	if(isset($_SESSION['score_test'][$exam['exam_id']])) $oldCount = $_SESSION['score_test'][$exam['exam_id']];
+	$oldCount = $_SESSION['score_test'][$exam['exam_id']] ?? 0;
     if($oldCount<6 && $newCount<6 && !isset($_SESSION['pass'][$exam['exam_id']])) {
 		echo '<a href="do_exam.php?test&opt='.$exam['exam_id'].'"><strong>เลือก</strong></a>';
 	} elseif(($newCount>5 && $newCount!=10) && !isset($_SESSION['old_ans']) && !isset($_SESSION['pass'][$exam['exam_id']])) {

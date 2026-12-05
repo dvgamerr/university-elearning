@@ -247,7 +247,7 @@ $examTime = ((($isFinsihTime['hours']*60)+$isFinsihTime['minutes']) - (($isStart
   น. ใช้เวลาสอบ
   <input type="text" value="<?php echo $examTime; ?>" maxlength="5" id="jTime" />
   นาที</div></div>
-  <?php foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=?;", [$_REQUEST['id'] ?? null]) as $question): ?>
+  <?php $qloop = 0; foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=?;", [$_REQUEST['id'] ?? null]) as $question): ?>
       <div class="question"><div><strong><?php echo ($qloop+1); ?>.</strong> 
       <input type="text" class="quest_text" name="<?php echo $question['question_id']; ?>" value="<?php echo $question['question']; ?>"
        onkeyup="examEdit('quest', $(this).attr('name'), $(this).val())" onchange="examEdit('quest', $(this).attr('name'), $(this).val())" /></div>

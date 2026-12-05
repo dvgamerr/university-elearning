@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <title>AOT Extented - จัดการข้อสอบ</title>
 <link rel="stylesheet" type="text/css" href="style_add.css"/>
-<script src="plugins/jQuery.min.js" language="javascript"></script>
+<script src="plugins/jquery.min.js" language="javascript"></script>
 <?php
 
 /////////////////////////////////////////////
@@ -159,6 +159,7 @@ if(isTime>0) setInterval("formatTime()", 100);
   </table>
   <h3>เหลือเวลาอีก <span id="time-now"><?php echo floor($isTime/60); ?> นาที <?php echo floor($isTime%60); ?> วินาที</span> ในการทำข้อสอบ</h3>
   <?php
+  $qloop = 0;
   foreach($database->Query("SELECT * FROM exam_question WHERE exam_id=?;", [$_REQUEST['opt'] ?? null]) as $question):
   $aloop=0;
   $userAnswer = $database->Query("SELECT * FROM member_answer WHERE member_id=? AND question_id=? LIMIT 1;", [$idUser, $question['question_id']]);
