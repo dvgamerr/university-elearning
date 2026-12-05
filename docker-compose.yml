@@ -22,28 +22,16 @@ services:
       timeout: 3s
       retries: 30
 
-  # Laravel app
-  web:
-    build:
-      context: .
-      dockerfile: docker/web/Dockerfile
-    environment: &application-database
-      DB_HOST: db
-      DB_DATABASE: e-learning
-      DB_USERNAME: vhost
-      DB_PASSWORD: "123456"
-    ports:
-      - "${WEB_PORT:-8081}:80"
-    depends_on:
-      db:
-        condition: service_healthy
-
   # old PHP app in _old/
   legacy:
     build:
       context: .
       dockerfile: docker/legacy/Dockerfile
-    environment: *application-database
+    environment:
+      DB_HOST: db
+      DB_DATABASE: e-learning
+      DB_USERNAME: vhost
+      DB_PASSWORD: "123456"
     ports:
       - "127.0.0.1:${LEGACY_PORT:-8091}:80"
     depends_on:

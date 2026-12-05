@@ -1,17 +1,28 @@
 ระบบสอบและทำแบบทดสอบผ่านอินเตอรืเน็ต
 - AOT -
 
+## รันระบบ
+
+```sh
+kiri compose up -d --build
+```
+
+เปิด http://localhost:8091 ระบบใช้โค้ดใน `_old/` ผ่าน service `legacy`
+และฐานข้อมูล MySQL ผ่าน service `db`
+
+หลังแก้โค้ด ให้รัน `kiri compose up -d --build legacy` เพื่ออัปเดตเว็บ
+
 ## ฐานข้อมูล MySQL
 
 การติดตั้งใหม่ใช้ MySQL 8.4 และโหลดข้อมูลเริ่มต้นจาก `_mysql50_e-learning.sql`
 ส่วน volume จาก MySQL 5.7 ต้อง export แล้ว import ลง volume ใหม่ ตัว image
 จะหยุดก่อนเปิดเซิร์ฟเวอร์เมื่อพบไฟล์ระบบของ MySQL 5.7
 
-1. ใช้ Compose รุ่นเดิมที่รัน MySQL 5.7 หยุด `web` และ `legacy` ก่อนสำรองข้อมูล
+1. ใช้ Compose รุ่นเดิมที่รัน MySQL 5.7 หยุด `legacy` ก่อนสำรองข้อมูล
    เก็บ volume เดิมไว้ แล้ว export เฉพาะฐานข้อมูลแอป คำสั่งตัวอย่างใช้เชลล์ Bash
 
    ```sh
-   kiri compose stop web legacy
+   kiri compose stop legacy
    kiri compose exec -T db sh -c 'mysqldump -uroot --password="$MYSQL_ROOT_PASSWORD" --lock-all-tables --set-gtid-purged=OFF --no-tablespaces --databases "$MYSQL_DATABASE"' > elearning-mysql57.sql
    ```
 
