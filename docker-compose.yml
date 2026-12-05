@@ -1,0 +1,41 @@
+name: university-elearning
+
+services:
+  db:
+    image: mysql:8.4
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --sql-mode=NO_ENGINE_SUBSTITUTION
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: e-learning
+      MYSQL_USER: vhost
+      MYSQL_PASSWORD: "123456"
+    volumes:
+      - php-mysql-data:/var/lib/mysql
+      - ./mysql/_mysql50_e-learning.sql:/docker-entrypoint-initdb.d/elearning.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1 FROM exam LIMIT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/php.Dockerfile
+    environment:
+      DB_HOST: db
+      DB_DATABASE: e-learning
+      DB_USERNAME: vhost
+      DB_PASSWORD: "123456"
+    ports:
+      - "127.0.0.1:8091:80"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  php-mysql-data:
